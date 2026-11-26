@@ -54,12 +54,12 @@
         }
       </button>
 
-      <!-- Badge utilisateur connecté avec déconnexion rapide -->
+      <!-- Badge utilisateur connecté avec déconnexion rapide (Store NGXS) -->
       @if (currentUser(); as user) {
-        <div class="current-user-badge">
-          <span class="user-avatar-tiny">{{ user.prenom?.charAt(0) }}</span>
-          <span class="user-name-tiny">{{ user.prenom }} ({{ user.role }})</span>
-          <button type="button" class="btn-logout-tiny" (click)="logout()" title="Se déconnecter">✕</button>
+        <div class="current-user-badge" title="Connecté via le Store NGXS">
+          <span class="user-avatar-tiny">{{ user.nom?.charAt(0) || 'U' }}</span>
+          <span class="user-name-tiny">{{ username() }} ({{ user.role }})</span>
+          <button type="button" class="btn-logout-tiny" (click)="logout()" title="Se déconnecter (Action NGXS Logout)">✕</button>
         </div>
       }
     </div>

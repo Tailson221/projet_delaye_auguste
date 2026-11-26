@@ -2,30 +2,30 @@
   <!-- En-tête du composant -->
   <header class="section-header">
     <div class="header-titles">
-      <div class="badge-tag">TP 04 • API REST Node.js & Sequelize</div>
+      <div class="badge-tag">TP 05 • NGXS Store & StoragePlugin (localStorage)</div>
       <h2>Gestion des Utilisateurs & Authentification</h2>
       <p class="subtitle">
-        Interactions avec l'API REST <code>/api/users</code> : création, consultation, suppression et authentification.
+        Gestion de session via le Store NGXS <code>AuthState</code> : actions <code>[Auth] Login</code>, <code>[Auth] Logout</code> et sélecteurs réactifs.
       </p>
     </div>
 
-    <!-- État de session de l'utilisateur -->
+    <!-- État de session de l'utilisateur (alimenté par les sélecteurs du Store NGXS) -->
     <div class="session-box">
-      @if (currentUser()) {
+      @if (isAuthenticated()) {
         <div class="user-pill logged-in">
           <span class="status-dot online"></span>
           <div class="pill-info">
-            <span class="user-name">{{ currentUser()?.prenom }} {{ currentUser()?.nom }}</span>
-            <span class="user-role">{{ currentUser()?.role }}</span>
+            <span class="user-name">{{ username() }}</span>
+            <span class="user-role">{{ currentUser()?.role }} • Store NGXS</span>
           </div>
-          <button type="button" class="btn-logout" (click)="logout()" title="Déconnexion">
+          <button type="button" class="btn-logout" (click)="logout()" title="Déconnexion (Dispatch Logout)">
             Déconnexion
           </button>
         </div>
       } @else {
         <div class="user-pill anonymous">
           <span class="status-dot offline"></span>
-          <span>Non authentifié (Mode visiteur)</span>
+          <span>Non authentifié (Visiteur)</span>
         </div>
       }
     </div>
@@ -372,12 +372,21 @@
           </div>
 
           <div class="quick-credentials">
-            <p class="hint-title">Comptes de test pré-configurés :</p>
+            <p class="hint-title">Comptes de test & Simulation NGXS :</p>
             <ul>
               <li><code>adelaye</code> / <code>Password123!</code> (Analyste)</li>
               <li><code>claire_d</code> / <code>Password123!</code> (Éco-Citoyen)</li>
               <li><code>thomas_m</code> / <code>Password123!</code> (Sentinelle)</li>
             </ul>
+            <div style="margin-top: 1rem;">
+              <button
+                type="button"
+                class="btn btn-outline btn-block"
+                (click)="simulatedLogin({ id: 1, nom: 'Delaye', email: 'auguste.delaye@ecowatch.fr', role: 'Analyste Environnemental' })"
+                title="Déclenche l'action NGXS Login avec un profil simulé sans passer par l'API">
+                ⚡ Connexion directe NGXS (Profil simulé)
+              </button>
+            </div>
           </div>
         </form>
       </div>

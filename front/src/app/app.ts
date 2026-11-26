@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { PollutionService } from './services/pollution.service';
 import { UserService } from './services/user.service';
 import { HttpTrafficService } from './services/http-traffic.service';
+import { AuthState } from './store/auth/auth.state';
+import { Logout } from './store/auth/auth.actions';
 
 @Component({
   selector: 'app-root',
@@ -16,10 +19,16 @@ export class App {
   readonly pollutionService = inject(PollutionService);
   readonly userService = inject(UserService);
   readonly trafficService = inject(HttpTrafficService);
+  private readonly store = inject(Store);
   private readonly router = inject(Router);
 
   readonly isMockActive = this.trafficService.isMockActive;
-  readonly currentUser = this.userService.currentUser;
+
+  // Sélecteurs d'authentification réactifs depuis le Store NGXS
+  readonly currentUser = this.store.selectSignal(AuthState.user);
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly username = this.store.selectSignal(AuthState.username);
+
   readonly pollutionCount = this.pollutionService.totalCount;
   readonly userCount = this.userService.totalUsersCount;
 
@@ -28,6 +37,8 @@ export class App {
   }
 
   logout(): void {
+    // Dispatch de l'action NGXS Logout
+    this.store.dispatch(new Logout());
     this.userService.logout();
     this.router.navigate(['/users'], { queryParams: { tab: 'login' } });
   }

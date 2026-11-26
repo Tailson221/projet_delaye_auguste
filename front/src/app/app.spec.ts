@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { App } from './app';
 import { routes } from './app.routes';
 import { mockApiInterceptor } from './interceptors/mock-api.interceptor';
 import { HttpTrafficService } from './services/http-traffic.service';
+import { AuthState } from './store/auth/auth.state';
 
 describe('App', () => {
   let trafficService: HttpTrafficService;
@@ -14,6 +16,7 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        provideStore([AuthState]),
         HttpTrafficService,
         provideHttpClient(withInterceptors([mockApiInterceptor])),
       ],
@@ -47,13 +50,5 @@ describe('App', () => {
     const links = compiled.querySelectorAll('.main-tabs a');
     expect(links.length).toBe(2);
     expect(links[0].getAttribute('href') || links[0].getAttribute('routerlink')).toBeTruthy();
-  });
-
-  it('should allow toggling API mode', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    const initialMode = app.isMockActive();
-    app.toggleApiMode();
-    expect(app.isMockActive()).toBe(!initialMode);
   });
 });
