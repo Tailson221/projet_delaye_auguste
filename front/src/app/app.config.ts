@@ -6,17 +6,18 @@ import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { routes } from './app.routes';
 import { mockApiInterceptor } from './interceptors/mock-api.interceptor';
 import { AuthState } from './store/auth/auth.state';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([mockApiInterceptor])),
-    // Configuration du Store NGXS avec persistance automatique du State 'auth' dans le localStorage
+    // Configuration du Store NGXS avec persistance automatique dans le localStorage
     provideStore(
-      [AuthState],
+      [AuthState, FavoritesState],
       withNgxsStoragePlugin({
-        keys: ['auth'],
+        keys: ['auth', 'favorites'],
       })
     ),
   ],

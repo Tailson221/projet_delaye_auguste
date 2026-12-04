@@ -14,7 +14,7 @@
       </div>
       <div class="brand-info">
         <span class="brand-title">EcoWatch • Plateforme Environnementale</span>
-        <span class="brand-subtitle">TP 05 — Routes, Guards, Lazy Loading & Stratégie OnPush</span>
+        <span class="brand-subtitle">TP 06 — Store Persistant NGXS (Favoris & Authentification)</span>
       </div>
     </div>
 
@@ -26,6 +26,16 @@
         class="tab-btn"
         title="Accès protégé par Guard (connexion requise)">
         🌿 Pollutions ({{ pollutionCount() }})
+      </a>
+      <a
+        routerLink="/favoris"
+        routerLinkActive="active"
+        class="tab-btn fav-tab"
+        title="Consulter mes signalements épinglés en favoris">
+        <span>⭐ Favoris</span>
+        <span class="fav-count-badge" [class.has-items]="favoritesCount() > 0" aria-label="Nombre de favoris">
+          {{ favoritesCount() }}
+        </span>
       </a>
       <a
         routerLink="/users"
@@ -72,5 +82,5 @@
 </main>
 
 <footer class="app-footer">
-  <p>&copy; 2026 - Plateforme EcoWatch • TP 05 (Angular Router, Lazy Loading, Guards & OnPush)</p>
+  <p>&copy; 2026 - Plateforme EcoWatch • TP 06 (NGXS Store Persistant, Favoris, Guards & Lazy Loading)</p>
 </footer>

@@ -96,6 +96,12 @@
   color: #fecdd3;
 }
 
+.toast-info {
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid #fbbf24;
+  color: #fde68a;
+}
+
 .toast-close {
   background: transparent;
   border: none;
@@ -682,6 +688,46 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
+
+/* ==========================================
+   TP 06 : BOUTONS FAVORIS (LISTE & DÉTAIL)
+   ========================================== */
+.btn-action.fav {
+  color: #cbd5e1;
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.btn-action.fav:hover {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+
+.btn-action.fav.is-fav {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+
+.btn-fav-detail {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  transition: all 0.2s ease;
+}
+
+.btn-fav-detail:hover {
+  background: rgba(251, 191, 36, 0.24);
+  border-color: #fbbf24;
+  color: #ffffff;
+}
+
+.btn-fav-detail.is-fav {
+  background: rgba(251, 191, 36, 0.26);
+  border-color: #fbbf24;
+  color: #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+}
 
 @media (max-width: 768px) {
   .pollutions-grid {

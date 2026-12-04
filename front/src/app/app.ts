@@ -6,6 +6,7 @@ import { UserService } from './services/user.service';
 import { HttpTrafficService } from './services/http-traffic.service';
 import { AuthState } from './store/auth/auth.state';
 import { Logout } from './store/auth/auth.actions';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 @Component({
   selector: 'app-root',
@@ -24,10 +25,11 @@ export class App {
 
   readonly isMockActive = this.trafficService.isMockActive;
 
-  // Sélecteurs d'authentification réactifs depuis le Store NGXS
+  // Sélecteurs d'authentification et favoris réactifs depuis le Store NGXS
   readonly currentUser = this.store.selectSignal(AuthState.user);
   readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
   readonly username = this.store.selectSignal(AuthState.username);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
 
   readonly pollutionCount = this.pollutionService.totalCount;
   readonly userCount = this.userService.totalUsersCount;

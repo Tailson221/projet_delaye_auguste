@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Store } from '@ngxs/store';
 import { environment } from '../../../environments/environment';
 import { Pollution, PollutionFilterCriteria, PollutionType } from '../../models/pollution.model';
 import { PollutionService } from '../../services/pollution.service';
 import { PollutionFormComponent } from '../pollution-form/pollution-form';
 import { PollutionLevelPipe } from '../../pipes/pollution-level.pipe';
 import { HighlightPollutionDirective } from '../../directives/highlight-pollution.directive';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
+import { RemoveFavorite, ToggleFavorite } from '../../core/states/favorites/favorites.actions';
 
 export type CrudViewMode = 'list' | 'detail' | 'create' | 'edit';
 
@@ -28,6 +31,10 @@ export class PollutionCrudComponent implements OnInit {
   // INJECTION DE DÉPENDANCE VIA inject()
   // ==========================================
   readonly pollutionService = inject(PollutionService);
+  private readonly store = inject(Store);
+
+  // Sélecteur NGXS mémorisé des IDs favoris
+  readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
 
   // Informations d'environnement
   readonly isProduction = environment.production;
@@ -177,6 +184,7 @@ export class PollutionCrudComponent implements OnInit {
 
     this.pollutionService.deletePollution(id).subscribe({
       next: () => {
+        this.store.dispatch(new RemoveFavorite(id));
         this.showToast('success', `Pollution #${id} supprimée avec succès (HTTP 200) !`);
         if (this.viewMode() === 'detail') {
           this.viewMode.set('list');
@@ -184,6 +192,29 @@ export class PollutionCrudComponent implements OnInit {
       },
       error: (err) => this.showToast('error', `Échec de la suppression : ${err}`),
     });
+  }
+
+  // ==========================================
+  // GESTION DES FAVORIS (NGXS)
+  // ==========================================
+  isFavorite(pollutionId: number | string | undefined): boolean {
+    if (pollutionId === undefined || pollutionId === null) {
+      return false;
+    }
+    return this.favoriteIds().includes(String(pollutionId));
+  }
+
+  toggleFavorite(pollution: Pollution, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    const wasFav = this.isFavorite(pollution.id);
+    this.store.dispatch(new ToggleFavorite(pollution));
+    if (wasFav) {
+      this.showToast('info', `☆ « ${pollution.titre} » retirée de vos favoris.`);
+    } else {
+      this.showToast('success', `★ « ${pollution.titre} » ajoutée à vos favoris !`);
+    }
   }
 
   // ==========================================
