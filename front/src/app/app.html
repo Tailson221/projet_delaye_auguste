@@ -14,26 +14,35 @@
       </div>
       <div class="brand-info">
         <span class="brand-title">EcoWatch • Plateforme Environnementale</span>
-        <span class="brand-subtitle">TP 04 — API REST Node.js & Sequelize (Pollutions & Utilisateurs)</span>
+        <span class="brand-subtitle">TP 06 — Store Persistant NGXS (Favoris & Authentification)</span>
       </div>
     </div>
 
-    <!-- Navigation principale par onglets -->
+    <!-- Navigation principale par routes (RouterLink & Lazy Loading) -->
     <nav class="main-tabs" aria-label="Navigation principale">
-      <button
-        type="button"
+      <a
+        routerLink="/pollutions"
+        routerLinkActive="active"
         class="tab-btn"
-        [class.active]="currentTab() === 'pollutions'"
-        (click)="switchTab('pollutions')">
+        title="Accès protégé par Guard (connexion requise)">
         🌿 Pollutions ({{ pollutionCount() }})
-      </button>
-      <button
-        type="button"
-        class="tab-btn"
-        [class.active]="currentTab() === 'users'"
-        (click)="switchTab('users')">
-        👥 Utilisateurs ({{ userCount() }})
-      </button>
+      </a>
+      <a
+        routerLink="/favoris"
+        routerLinkActive="active"
+        class="tab-btn fav-tab"
+        title="Consulter mes signalements épinglés en favoris">
+        <span>⭐ Favoris</span>
+        <span class="fav-count-badge" [class.has-items]="favoritesCount() > 0" aria-label="Nombre de favoris">
+          {{ favoritesCount() }}
+        </span>
+      </a>
+      <a
+        routerLink="/users"
+        routerLinkActive="active"
+        class="tab-btn">
+        👥 Utilisateurs & Auth ({{ userCount() }})
+      </a>
     </nav>
 
     <!-- Contrôles d'API & session -->
@@ -55,11 +64,12 @@
         }
       </button>
 
-      <!-- Badge utilisateur connecté -->
-      @if (currentUser()) {
-        <div class="current-user-badge">
-          <span class="user-avatar-tiny">{{ currentUser()?.prenom?.charAt(0) }}</span>
-          <span class="user-name-tiny">{{ currentUser()?.prenom }} ({{ currentUser()?.role }})</span>
+      <!-- Badge utilisateur connecté avec déconnexion rapide (Store NGXS) -->
+      @if (currentUser(); as user) {
+        <div class="current-user-badge" title="Connecté via le Store NGXS">
+          <span class="user-avatar-tiny">{{ user.nom?.charAt(0) || 'U' }}</span>
+          <span class="user-name-tiny">{{ username() }} ({{ user.role }})</span>
+          <button type="button" class="btn-logout-tiny" (click)="logout()" title="Se déconnecter (Action NGXS Logout)">✕</button>
         </div>
       }
     </div>
@@ -67,15 +77,10 @@
 </header>
 
 <main class="app-container">
-  @if (currentTab() === 'pollutions') {
-    <!-- Formulaire et Gestionnaire de Pollutions (CRUD REST) -->
-    <app-pollution-crud></app-pollution-crud>
-  } @else {
-    <!-- Gestionnaire des Utilisateurs (CRUD REST /api/users) -->
-    <app-user-management></app-user-management>
-  }
+  <!-- Sortie de route avec composants chargés en Lazy Loading (loadComponent) -->
+  <router-outlet></router-outlet>
 </main>
 
 <footer class="app-footer">
-  <p>&copy; 2026 - Plateforme EcoWatch • TP 04 (API REST Node.js, Sequelize, PostgreSQL & Angular)</p>
+  <p>&copy; 2026 - Plateforme EcoWatch • TP 06 (NGXS Store Persistant, Favoris, Guards & Lazy Loading)</p>
 </footer>
