@@ -2,34 +2,41 @@
   <!-- En-tête du composant -->
   <header class="section-header">
     <div class="header-titles">
-      <div class="badge-tag">TP 04 • API REST Node.js & Sequelize</div>
+      <div class="badge-tag">TP 05 • NGXS Store & StoragePlugin (localStorage)</div>
       <h2>Gestion des Utilisateurs & Authentification</h2>
       <p class="subtitle">
-        Interactions avec l'API REST <code>/api/users</code> : création, consultation, suppression et authentification.
+        Gestion de session via le Store NGXS <code>AuthState</code> : actions <code>[Auth] Login</code>, <code>[Auth] Logout</code> et sélecteurs réactifs.
       </p>
     </div>
 
-    <!-- État de session de l'utilisateur -->
+    <!-- État de session de l'utilisateur (alimenté par les sélecteurs du Store NGXS) -->
     <div class="session-box">
-      @if (currentUser()) {
+      @if (isAuthenticated()) {
         <div class="user-pill logged-in">
           <span class="status-dot online"></span>
           <div class="pill-info">
-            <span class="user-name">{{ currentUser()?.prenom }} {{ currentUser()?.nom }}</span>
-            <span class="user-role">{{ currentUser()?.role }}</span>
+            <span class="user-name">{{ username() }}</span>
+            <span class="user-role">{{ currentUser()?.role }} • Store NGXS</span>
           </div>
-          <button type="button" class="btn-logout" (click)="logout()" title="Déconnexion">
+          <button type="button" class="btn-logout" (click)="logout()" title="Déconnexion (Dispatch Logout)">
             Déconnexion
           </button>
         </div>
       } @else {
         <div class="user-pill anonymous">
           <span class="status-dot offline"></span>
-          <span>Non authentifié (Mode visiteur)</span>
+          <span>Non authentifié (Visiteur)</span>
         </div>
       }
     </div>
   </header>
+
+  <!-- Bannière d'alerte Guard si redirection -->
+  @if (authNotice()) {
+    <div class="alert alert-warning" role="alert">
+      <span>{{ authNotice() }}</span>
+    </div>
+  }
 
   <!-- Messages d'action ou d'erreur -->
   @if (lastMessage()) {
@@ -44,33 +51,50 @@
     </div>
   }
 
-  <!-- Navigation interne par onglets -->
+  <!-- Navigation interne par onglets (Connexion par défaut pour les non-connectés) -->
   <nav class="sub-nav">
     <button
       type="button"
       class="nav-tab"
-      [class.active]="activeTab() === 'list'"
-      (click)="activeTab.set('list')">
-      👥 Utilisateurs inscrits ({{ totalUsers() }})
+      [class.active]="activeTab() === 'login'"
+      (click)="selectTab('login')">
+      🔑 Connexion
     </button>
     <button
       type="button"
       class="nav-tab"
       [class.active]="activeTab() === 'create'"
-      (click)="activeTab.set('create')">
+      (click)="selectTab('create')">
       ➕ Créer un utilisateur (POST)
     </button>
     <button
       type="button"
       class="nav-tab"
-      [class.active]="activeTab() === 'login'"
-      (click)="activeTab.set('login')">
-      🔑 Connexion (Auth fictive)
+      [class.active]="activeTab() === 'list'"
+      (click)="selectTab('list')">
+      @if (userService.isAuthenticated()) {
+        👥 Utilisateurs inscrits ({{ totalUsers() }})
+      } @else {
+        🔒 Utilisateurs inscrits (Protégé)
+      }
     </button>
   </nav>
 
   <!-- CONTENU DE L'ONGLET 1 : LISTE DES UTILISATEURS (GET) -->
   @if (activeTab() === 'list') {
+    @if (!userService.isAuthenticated()) {
+      <div class="auth-lock-card">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lock-icon">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <h3>Accès restreint par Guard</h3>
+        <p>L'annuaire des utilisateurs est protégé. Veuillez vous connecter pour consulter ces données.</p>
+        <button type="button" class="btn btn-primary" (click)="selectTab('login')">
+          🔑 Se connecter
+        </button>
+      </div>
+    } @else {
     <section class="tab-pane">
       <div class="pane-toolbar">
         <div>
@@ -158,6 +182,7 @@
         </div>
       }
     </section>
+    }
   }
 
   <!-- CONTENU DE L'ONGLET 2 : CRÉATION D'UTILISATEUR (POST) -->
@@ -347,12 +372,21 @@
           </div>
 
           <div class="quick-credentials">
-            <p class="hint-title">Comptes de test pré-configurés :</p>
+            <p class="hint-title">Comptes de test & Simulation NGXS :</p>
             <ul>
               <li><code>adelaye</code> / <code>Password123!</code> (Analyste)</li>
               <li><code>claire_d</code> / <code>Password123!</code> (Éco-Citoyen)</li>
               <li><code>thomas_m</code> / <code>Password123!</code> (Sentinelle)</li>
             </ul>
+            <div style="margin-top: 1rem;">
+              <button
+                type="button"
+                class="btn btn-outline btn-block"
+                (click)="simulatedLogin({ id: 1, nom: 'Delaye', email: 'auguste.delaye@ecowatch.fr', role: 'Analyste Environnemental' })"
+                title="Déclenche l'action NGXS Login avec un profil simulé sans passer par l'API">
+                ⚡ Connexion directe NGXS (Profil simulé)
+              </button>
+            </div>
           </div>
         </form>
       </div>

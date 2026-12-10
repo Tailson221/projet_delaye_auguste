@@ -1,0 +1,193 @@
+<div class="favorites-page-wrapper">
+  <!-- TOAST NOTIFICATION DISCRÈTE -->
+  @if (toastMessage(); as toast) {
+    <div class="toast-banner" [class]="'toast-' + toast.type" role="status" aria-live="polite">
+      <div class="toast-content">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ toast.text }}</span>
+      </div>
+      <button type="button" class="toast-close" (click)="toastMessage.set(null)" aria-label="Fermer la notification">×</button>
+    </div>
+  }
+
+  <section class="card" aria-labelledby="favorites-page-title">
+    <header class="card-header header-with-action">
+      <div>
+        <div class="header-top">
+          <span class="badge">TP 06 • NGXS Store & localStorage</span>
+          <span class="header-tag">Persistance automatique • &#64;ngxs/storage-plugin</span>
+        </div>
+        <h1 id="favorites-page-title">Mes Favoris ({{ countFavorites() }})</h1>
+        <p class="subtitle">
+          Retrouvez ici les signalements de pollutions que vous avez épinglés pour suivre leur évolution. Vos favoris sont conservés automatiquement après actualisation (F5).
+        </p>
+      </div>
+
+      <div class="header-action-group">
+        <a routerLink="/pollutions" class="btn btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Registre des pollutions</span>
+        </a>
+
+        @if (countFavorites() > 0) {
+          @if (confirmClearOpen()) {
+            <div class="purge-confirm-box" role="alertdialog" aria-label="Confirmer la purge des favoris">
+              <span class="confirm-text">Vider les {{ countFavorites() }} favori(s) ?</span>
+              <button type="button" class="btn-confirm-yes" (click)="confirmClearAll()">Oui, vider</button>
+              <button type="button" class="btn-confirm-no" (click)="cancelClearAll()">Annuler</button>
+            </div>
+          } @else {
+            <button type="button" class="btn btn-danger-outline" (click)="askClearAll()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Vider tous mes favoris</span>
+            </button>
+          }
+        }
+      </div>
+    </header>
+
+    <!-- ÉTAT VIDE : AUCUN FAVORI ENREGISTRÉ -->
+    @if (countFavorites() === 0) {
+      <div class="empty-favorites-state">
+        <div class="empty-star-icon" aria-hidden="true">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <h2>Aucun favori enregistré</h2>
+        <p>
+          Vous n'avez pas encore épinglé de signalement. Parcourez le registre des pollutions et cliquez sur l'icône étoile (★) pour ajouter des pollutions à suivre ici.
+        </p>
+        <a routerLink="/pollutions" class="btn btn-primary btn-explore">
+          Explorer les pollutions
+        </a>
+      </div>
+    } @else {
+      <!-- BARRE DE FILTRAGE SUR LES FAVORIS -->
+      <div class="filters-toolbar" role="search" aria-label="Filtrer mes favoris">
+        <div class="filter-row">
+          <div class="search-input-wrapper">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              class="search-field"
+              placeholder="Filtrer dans mes favoris..."
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+              aria-label="Rechercher dans mes favoris"
+            />
+            @if (searchTerm()) {
+              <button type="button" class="clear-search-btn" (click)="searchTerm.set('')" aria-label="Effacer la recherche">×</button>
+            }
+          </div>
+
+          <div class="select-wrapper">
+            <label for="favFilterType" class="visually-hidden">Type de pollution</label>
+            <select
+              id="favFilterType"
+              class="toolbar-select"
+              [ngModel]="selectedType()"
+              (ngModelChange)="selectedType.set($event)">
+              <option value="all">Tous les types ({{ countFavorites() }})</option>
+              @for (t of pollutionTypes.slice(1); track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+
+          @if (searchTerm() || selectedType() !== 'all') {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="resetLocalFilters()">
+              Réinitialiser
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (filteredFavorites().length === 0) {
+        <div class="empty-filter-state">
+          <p>Aucun favori ne correspond à votre filtre actuel.</p>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="resetLocalFilters()">
+            Afficher tous mes favoris
+          </button>
+        </div>
+      } @else {
+        <!-- GRILLE DES FAVORIS -->
+        <div class="favorites-grid">
+          @for (p of filteredFavorites(); track p.id) {
+            <article class="favorite-card">
+              <div class="card-media">
+                @if (p.photoUrl) {
+                  <img [src]="p.photoUrl" [alt]="p.titre" class="pollution-img" loading="lazy" />
+                } @else {
+                  <div class="media-placeholder">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Aucune photo</span>
+                  </div>
+                }
+
+                <span class="badge-dangerosity" [appHighlightPollution]="p.valeur ?? 15">
+                  {{ (p.valeur ?? 15) | pollutionLevel }}
+                </span>
+
+                <span class="badge-type" [class]="getBadgeClass(p.type)">
+                  {{ p.type }}
+                </span>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="meta-date">{{ p.dateObservation | date:'dd/MM/yyyy' }}</span>
+                  <span class="meta-location" [title]="p.lieu">📍 {{ p.lieu }}</span>
+                </div>
+
+                <h2 class="card-title">{{ p.titre }}</h2>
+                <p class="card-description">{{ p.description }}</p>
+              </div>
+
+              <div class="card-footer">
+                <a
+                  [href]="getGoogleMapsUrl(p.latitude, p.longitude)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-action maps"
+                  title="Localiser sur Google Maps">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span>Carte</span>
+                </a>
+
+                <button
+                  type="button"
+                  class="btn-action remove-fav"
+                  (click)="removeFavorite(p)"
+                  title="Retirer cette pollution des favoris">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span>Retirer des favoris</span>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </section>
+</div>

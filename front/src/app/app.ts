@@ -1,33 +1,47 @@
-import { Component, inject, signal } from '@angular/core';
-import { PollutionCrudComponent } from './components/pollution-crud/pollution-crud';
-import { UserManagementComponent } from './components/user-management/user-management';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { PollutionService } from './services/pollution.service';
 import { UserService } from './services/user.service';
 import { HttpTrafficService } from './services/http-traffic.service';
+import { AuthState } from './store/auth/auth.state';
+import { Logout } from './store/auth/auth.actions';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 @Component({
   selector: 'app-root',
-  imports: [PollutionCrudComponent, UserManagementComponent],
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   readonly pollutionService = inject(PollutionService);
   readonly userService = inject(UserService);
   readonly trafficService = inject(HttpTrafficService);
-
-  readonly currentTab = signal<'pollutions' | 'users'>('pollutions');
+  private readonly store = inject(Store);
+  private readonly router = inject(Router);
 
   readonly isMockActive = this.trafficService.isMockActive;
-  readonly currentUser = this.userService.currentUser;
+
+  // Sélecteurs d'authentification et favoris réactifs depuis le Store NGXS
+  readonly currentUser = this.store.selectSignal(AuthState.user);
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly username = this.store.selectSignal(AuthState.username);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
+
   readonly pollutionCount = this.pollutionService.totalCount;
   readonly userCount = this.userService.totalUsersCount;
 
-  switchTab(tab: 'pollutions' | 'users'): void {
-    this.currentTab.set(tab);
-  }
-
   toggleApiMode(): void {
     this.trafficService.toggleMockMode();
+  }
+
+  logout(): void {
+    // Dispatch de l'action NGXS Logout
+    this.store.dispatch(new Logout());
+    this.userService.logout();
+    this.router.navigate(['/users'], { queryParams: { tab: 'login' } });
   }
 }
